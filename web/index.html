@@ -26,6 +26,24 @@
       y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "zj4585wuk9");
   </script>
+  <!-- AppDynamics Browser RUM, browser app mathani-web, on the production hosts only. The tag stays
+       bare so tool/web_deploy.mjs hashes it; its CDN and beacon hosts are allowed in web/_headers. -->
+  <script>
+    if (/^(get|read)\.mthani\.app$/.test(location.hostname)) (function(config, d){
+      window["adrum-start-time"] = new Date().getTime();
+      config.appKey = "AD-AAB-AEB-DSJ";
+      config.adrumExtUrlHttp = "http://cdn.appdynamics.com";
+      config.adrumExtUrlHttps = "https://cdn.appdynamics.com";
+      config.beaconUrlHttp = "http://pdx-col.eum-appdynamics.com";
+      config.beaconUrlHttps = "https://pdx-col.eum-appdynamics.com";
+      config.useHTTPSAlways = true;
+      config.resTiming = {"bufSize":200,"clearResTimingOnBeaconSend":true};
+      config.maxUrlLength = 512;
+      var s = d.createElement("script");
+      s.src = "https://cdn.appdynamics.com/adrum/adrum-26.1.0.4742.js";
+      d.head.appendChild(s);
+    })(window["adrum-config"] || (window["adrum-config"] = {}), document);
+  </script>
   <style>
     html, body { margin: 0; height: 100%; background: #F2EADD; color: #183159; }
     @media (prefers-color-scheme: dark) { html, body { background: #0E1A2E; color: #EDE4D3; } }
