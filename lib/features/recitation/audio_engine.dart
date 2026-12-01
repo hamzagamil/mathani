@@ -125,7 +125,7 @@ class JustAudioEngine implements AudioEngine {
         _started = null; // the new window's first item is reported even if it is the same ayah
         final uris = [for (final (_, file) in items) await _store.playableUri(file)];
         await _player.setAudioSources(
-          [for (var i = 0; i < items.length; i++) AudioSource.uri(uris[i], tag: items[i].$1)],
+          [for (var i = 0; i < items.length; i++) _source(uris[i], items[i].$1)],
           initialIndex: currentIndex,
           preload: true,
         );
@@ -136,9 +136,21 @@ class JustAudioEngine implements AudioEngine {
   @override
   Future<void> append(RecitedItem item, StoreFile file) => _serial(() async {
         final uri = await _store.playableUri(file);
-        await _player.addAudioSource(AudioSource.uri(uri, tag: item));
+        await _player.addAudioSource(_source(uri, item));
         _uris.add(uri);
       });
+
+  /// A source for one recording. iOS measures the MP3's duration instead of estimating it: on
+  /// iOS 15/16 the estimate can come out short, and AVPlayer then ends the item early (Al-Husary's
+  /// 2:155 stopped after "والثمرات" on an iPhone 8). The files are small and local, so the scan is
+  /// cheap. Android and browsers ignore the option.
+  static AudioSource _source(Uri uri, RecitedItem item) => ProgressiveAudioSource(
+        uri,
+        tag: item,
+        options: const ProgressiveAudioSourceOptions(
+          darwinAssetOptions: DarwinAssetOptions(preferPreciseDurationAndTiming: true),
+        ),
+      );
 
   /// Phones play without a tap.
   @override
